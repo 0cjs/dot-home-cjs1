@@ -323,7 +323,7 @@ dfh()  {
     done < /proc/mounts
 }
 lsbl() {
-    lsblk -o RO,TYPE,NAME,SIZE,FSTYPE,MOUNTPOINTS "$@"
+    lsblk -o RO,TYPE,NAME,SIZE,PTTYPE,FSTYPE,MOUNTPOINTS "$@"
 }
 
 scl()           { systemctl "$@"; }; usecompletion systemctl scl
