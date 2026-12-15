@@ -325,6 +325,9 @@ dfh()  {
 lsbl() {
     lsblk -o RO,PTTYPE,TYPE,SIZE,NAME,FSTYPE,MOUNTPOINTS "$@"
 }
+dme() {
+    sudo dmesg --time-format iso "$@";
+}
 
 scl()           { systemctl "$@"; }; usecompletion systemctl scl
 sclu()          { scl --user "$@"; }; usecompletion systemctl scl
