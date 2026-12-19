@@ -26,12 +26,13 @@ form \`#tmat-path: PATH\` (tmate ignores these as comments), matched against
 the CWD with symlinks resolved:
   - A PATH starting with \`/\` or \`~\` matches if the CWD is PATH or below it.
   - Any other PATH matches whole path components anywhere in the CWD; e.g.,
-    \`co/sensitive/gmk\` matches /u/misc/co/sensitive/gmk/foo but not
-    /home/xco/sensitive/gmk.
+    \`co/foo/bar\` matches /u/misc/co/foo/bar/baz but not
+    /home/xco/foo/bar.
   - Of the matches, the config with the longest PATH is used.
   - With no match, the config with \`#tmat-path: *\` (the default) is used.
   - It is an error if there is more than one candidate (two equal-length
-    PATH matches, or no PATH match and more than one default) or none.
+    PATH matches, or no PATH match and more than one default) or none. In
+    this case, specify the config with -c.
 
 Once the session has connected to its tmate server, if \`dshare\` is
 installed, the session's ssh command is recorded with \`dshare tmate NAME\`
