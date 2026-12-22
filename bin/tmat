@@ -1,54 +1,17 @@
 #!/usr/bin/env bash
 #
-#   tmat - start or reattach a tmate session, choosing the tmate server
-#   config from the CWD.
+#   tmat - start/reattach a tmate session using a specified config
+#
+#   This runs `tmate` using a specified config or chosing the config
+#   automatically based on the CWD. It also registers the session using
+#   [dent]'s `dhsare tmate` mechanism, if dent is available. See usage()
+#   below for full details.
+#
+#   [dent]: https://github.com/cynic-net/dent.git
 #
 set -Eeuo pipefail
 
 CONFDIR=~/.local/share/tmat
-
-usage() {
-    local p=$(basename "$0") d=${CONFDIR/#$HOME/\~}
-    cat >&2 <<____
-Usage: $p [-c CONFIG] [-d CONTAINER] [NAME]
-       $p -l
-
-Start a tmate session named NAME using the tmate config file
-$d/CONFIG.conf. If a session of that name with that config
-is already running (e.g., you detached), reattach to it instead.
-
-NAME defaults to \$LC_NOTLC_XTITLE, as set by \`xt NAME\`, so that after
-\`xt\` a plain \`$p\` restarts or reattaches the same session. It is an
-error if neither is set.
-
-CONFIG, if not given with -c, is chosen from lines in the *.conf files of the
-form \`#tmat-path: PATH\` (tmate ignores these as comments), matched against
-the CWD with symlinks resolved:
-  - A PATH starting with \`/\` or \`~\` matches if the CWD is PATH or below it.
-  - Any other PATH matches whole path components anywhere in the CWD; e.g.,
-    \`co/foo/bar\` matches /u/misc/co/foo/bar/baz but not
-    /home/xco/foo/bar.
-  - Of the matches, the config with the longest PATH is used.
-  - With no match, the config with \`#tmat-path: *\` (the default) is used.
-  - It is an error if there is more than one candidate (two equal-length
-    PATH matches, or no PATH match and more than one default) or none. In
-    this case, specify the config with -c.
-
-Once the session has connected to its tmate server, if \`dshare\` is
-installed, the session's ssh command is recorded with \`dshare tmate NAME\`
-for \`dshare copy-tmate\`. Inside a Dent container (\$DENT_CONTAINER set)
-this is the read-write command. On the host it is done only with -d, and
-records the read-only command for that container.
-
-Options:
-  -c CONFIG     use CONFIG instead of choosing one from the CWD
-  -d CONTAINER  (on the host only) record the read-only ssh command for
-                Dent container CONTAINER
-  -h            print this message
-  -l            list available configs with their #tmat-path lines
-____
-    exit 2
-}
 
 die() { local ec=$1; shift; echo >&2 "$(basename "$0"):" "$@"; exit $ec; }
 
@@ -115,6 +78,55 @@ record() {
 }
 [[ ${1:-} == -R ]] && { shift; record "$@"; exit; }
 
+####################################################################
+#   Usage
+
+usage() {
+    local p=$(basename "$0") d=${CONFDIR/#$HOME/\~}
+    cat >&2 <<____
+Usage: $p [-c CONFIG] [-d CONTAINER] [NAME]
+       $p -l
+
+Start a tmate session named NAME using the tmate config file
+$d/CONFIG.conf. If a session of that name with that config
+is already running (e.g., you detached), reattach to it instead.
+
+NAME defaults to \$LC_NOTLC_XTITLE, as set by \`xt NAME\`, so that after
+\`xt\` a plain \`$p\` restarts or reattaches the same session. It is an
+error if neither is set.
+
+CONFIG, if not given with -c, is chosen from lines in the *.conf files of the
+form \`#tmat-path: PATH\` (tmate ignores these as comments), matched against
+the CWD with symlinks resolved:
+  - A PATH starting with \`/\` or \`~\` matches if the CWD is PATH or below it.
+  - Any other PATH matches whole path components anywhere in the CWD; e.g.,
+    \`co/foo/bar\` matches /u/misc/co/foo/bar/baz but not
+    /home/xco/foo/bar.
+  - Of the matches, the config with the longest PATH is used.
+  - With no match, the config with \`#tmat-path: *\` (the default) is used.
+  - It is an error if there is more than one candidate (two equal-length
+    PATH matches, or no PATH match and more than one default) or none. In
+    this case, specify the config with -c.
+
+Once the session has connected to its tmate server, if \`dshare\` is
+installed, the session's ssh command is recorded with \`dshare tmate NAME\`
+for \`dshare copy-tmate\`. Inside a Dent container (\$DENT_CONTAINER set)
+this is the read-write command. On the host it is done only with -d, and
+records the read-only command for that container.
+
+Options:
+  -c CONFIG     use CONFIG instead of choosing one from the CWD
+  -d CONTAINER  (on the host only) record the read-only ssh command for
+                Dent container CONTAINER
+  -h            print this message
+  -l            list available configs with their #tmat-path lines
+____
+    exit 2
+}
+
+####################################################################
+#   Argument and config parsing
+
 config=
 dent=
 list=false
@@ -150,6 +162,9 @@ if [[ -n $config ]]; then
 else
     config=$(choose)
 fi
+
+####################################################################
+#   Main
 
 #   tmux session names may not contain `:` or `.`; socket names are kept
 #   to safe characters. One server (socket) per config and name.
