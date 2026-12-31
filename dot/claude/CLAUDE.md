@@ -68,6 +68,14 @@ project when present (and in `.gitignore`) rather than in `/tmp/`.
 
 ### Further Information for Claude Code
 
+* You always run in a `dent` container (https://github.com/cynic-net/dent),
+  without access to personal information, most private keys, etc. To push
+  commits, if you committed in a bind mount shared with the host, I can
+  push from the host. If not, we transfer patch files in `$(dshare
+  dir)/tmp/`. If dshare fails or patch files are already there, bring that
+  to my attention, otherwise `d=$(dshare dir) && [[ -n $d ]] && git
+  format-patch -o "$d/tmp" @{u}..` for me to review and `git am` on the
+  host, letting me know what patches you wrote.
 * Often I can edit files faster than you can: for minor changes, just tell
   me what to do. Always check timestamps between prompts because I often
   edit and clean up things.
